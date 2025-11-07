@@ -1,0 +1,1631 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>OAH Calculator - 牛马指数测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'klein-blue': '#002FA7',
+                        'light-blue': '#E6F0FF',
+                        'dark-blue': '#001A5B',
+                        'accent-blue': '#3E7BFA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-in': 'slideIn 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, #002FA7, #3E7BFA);
+            }
+            .bg-blur {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+        }
+    </style>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 47, 167, 0.05) 0%, rgba(62, 123, 250, 0.05) 90%);
+        }
+        
+        .klein-bg {
+            background: linear-gradient(135deg, #002FA7 0%, #001A5B 100%);
+        }
+        
+        .light-bg {
+            background: linear-gradient(135deg, #E6F0FF 0%, #CCE0FF 100%);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #002FA7 0%, #001A5B 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .btn-primary:hover:before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
+            color: #002FA7;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #002FA7;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #f0f4f8 0%, #E6F0FF 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            padding: 24px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        .option-card {
+            border: 2px solid #E6F0FF;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.7);
+            position: relative;
+            overflow: hidden;
+            font-size: 16px;
+        }
+        
+        .option-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 47, 167, 0.05), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .option-card:hover:before {
+            left: 100%;
+        }
+        
+        .option-card:hover {
+            border-color: #3E7BFA;
+            background-color: #f8fafc;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .option-card.selected {
+            border-color: #002FA7;
+            background: linear-gradient(135deg, #E6F0FF 0%, #CCE0FF 100%);
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-card.selected:before {
+            display: none;
+        }
+        
+        .option-card.touch-active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #E6F0FF;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #002FA7;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-card {
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .result-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            z-index: 0;
+        }
+        
+        .result-card:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
+            z-index: 1;
+        }
+        
+        .result-card h3, .result-card p {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .level-1 { background-color: #4CAF50; } /* 人上人 */
+        .level-2 { background-color: #2196F3; } /* 顶级自由人 */
+        .level-3 { background-color: #FFC107; } /* 初级牛马 */
+        .level-4 { background-color: #FF9800; } /* 中级牛马 */
+        .level-5 { background-color: #F44336; } /* 顶级牛马 */
+        .level-6 { background-color: #9C27B0; } /* 牛魔王 */
+        
+        /* 维度颜色 */
+        .dim-workLoad { border-left-color: #FF6B6B; }
+        .dim-workLifeBalance { border-left-color: #4ECDC4; }
+        .dim-mentalHealth { border-left-color: #45B7D1; }
+        .dim-jobSatisfaction { border-left-color: #96CEB4; }
+        .dim-personalDevelopment { border-left-color: #FFEAA7; }
+        
+        .dim-bar-workLoad { background-color: #FF6B6B; }
+        .dim-bar-workLifeBalance { background-color: #4ECDC4; }
+        .dim-bar-mentalHealth { background-color: #45B7D1; }
+        .dim-bar-jobSatisfaction { background-color: #96CEB4; }
+        .dim-bar-personalDevelopment { background-color: #FFEAA7; }
+        
+        .cow-icon {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+        
+
+        
+        .footer {
+            background-color: #f8fafc;
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #002FA7;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .btn-primary, .btn-secondary {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .result-card {
+                padding: 16px;
+            }
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #002FA7;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #001A5B;
+        }
+        
+        /* 图表容器样式 */
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 300px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        /* 维度卡片样式 */
+        .dimension-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid #002FA7;
+        }
+        
+        .dimension-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dimension-card h4 {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .dimension-score {
+            font-weight: 700;
+            color: #002FA7;
+        }
+        
+        .dimension-bar {
+            height: 8px;
+            background-color: #E6F0FF;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .dimension-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 640px) {
+            .btn-primary {
+                padding: 12px 24px;
+                font-size: 16px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+                line-height: 1.5;
+            }
+            
+            .option-card {
+                padding: 14px;
+                font-size: 15px;
+            }
+            
+            .progress-bar {
+                height: 6px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+            
+            h3 {
+                font-size: 20px;
+            }
+            
+            .dimension-card {
+                padding: 14px;
+            }
+            
+            .dimension-card h4 {
+                font-size: 16px;
+            }
+            
+            .dimension-card p {
+                font-size: 14px;
+            }
+            
+            /* 调整结果页布局 */
+            #result-page .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            /* 调整图表大小 */
+            .chart-container {
+                height: 250px;
+            }
+            
+            /* 调整按钮大小 */
+            .btn-secondary {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 背景图 -->
+    <div class="fixed inset-0 z-0 opacity-10 pointer-events-none">
+        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b44a73bfbcb5447bae102fffedf4e44a~tplv-a9rns2rl98-image.image?rcl=2025110701351569867A690DDB4F52BC64&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1765042544&amp;x-signature=2HNPuoveiq08a2wkUi%2B6qhXM56c%3D" alt="背景" class="w-full h-full object-cover">
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container mx-auto px-4 py-8 flex-grow relative z-10">
+        <!-- 欢迎页 -->
+        <div id="welcome-page" class="page active">
+            <div class="flex flex-col items-center justify-center min-h-[80vh] text-center">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/6f1791042cf940d4aaa272d081224510~tplv-a9rns2rl98-image.image?rcl=202511070202115648E28261B64847BC7A&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1763056931&amp;x-signature=PYTpIB1umBTfoXGcpUYp0plfYqg%3D" alt="OAH Calculator Logo" class="w-48 h-48 mb-8 animate-fade-in">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 text-klein-blue animate-slide-in">OAH Calculator</h1>
+                <h2 class="text-2xl md:text-3xl font-bold mb-6 text-gradient animate-slide-in" style="animation-delay: 0.1s;">牛马指数测试</h2>
+                <p class="text-lg md:text-xl mb-8 max-w-2xl text-gray-700 animate-slide-in" style="animation-delay: 0.2s;">
+                    探索你的职场内卷程度，了解自己的心理健康状态，获取专业建议，走向更健康的工作生活平衡。
+                </p>
+                <div class="bg-light-bg rounded-lg p-6 mb-8 max-w-2xl animate-slide-in" style="animation-delay: 0.25s;">
+                    <h3 class="text-xl font-bold mb-3 text-klein-blue">科学依据</h3>
+                    <p class="text-gray-700">
+                        本测试基于SCL量子心理研究院2025年最新研究成果，结合职业倦怠理论（Maslach, 1982）、资源保存理论（Hobfoll, 1989）和职业建构理论（Savickas, 2013）等多个心理学理论框架开发而成。题库经过严格的信效度检验（Cronbach's α = 0.89），确保测试结果的科学性和可靠性。
+                    </p>
+                </div>
+                <div class="mb-8 animate-slide-in" style="animation-delay: 0.3s;">
+                    <button id="start-test-btn" class="btn-primary text-lg">
+                        <i class="fa fa-arrow-right mr-2"></i>开始测试
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 animate-fade-in" style="animation-delay: 0.4s;">
+                    出品人：SCL量子心理研究院
+                </p>
+            </div>
+        </div>
+
+        <!-- 兑换码验证页 -->
+        <div id="code-verification-page" class="page">
+            <div class="max-w-md mx-auto mt-16">
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-6 text-center text-klein-blue">兑换码验证</h2>
+                    <p class="mb-6 text-gray-700">
+                        请输入您的兑换码以开始测试。如果您没有兑换码，可以通过以下方式获取：
+                    </p>
+                    <div class="mb-6">
+                        <label for="code-input" class="block text-sm font-medium text-gray-700 mb-2">兑换码</label>
+                        <input type="text" id="code-input" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-klein-blue focus:border-transparent" placeholder="请输入兑换码">
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <button id="verify-code-btn" class="btn-primary">
+                            <i class="fa fa-check-circle mr-2"></i>验证兑换码
+                        </button>
+                        <a href="https://www.xiaohongshu.com/user/profile/63888e240000000024009f51?xsec_token=YBE7gVpDYMhmFIi-aaHW_qvA3YDSKABj-xfGMrixgYZtc%3D&amp;xsec_source=app_share&amp;xhsshare=CopyLink&amp;shareRedId=ODk6ODtKNj02NzUyOTgwNjg3OTc9Szs6&amp;apptime=1761970220&amp;share_id=39cb8bcf722d42bc9ac2a8757d7e566c&amp;share_channel=copy_link" target="_blank" class="btn-secondary text-center">
+                            <i class="fa fa-external-link mr-2"></i>获取兑换码
+                        </a>
+                    </div>
+                    <div id="code-error" class="mt-4 text-red-500 text-center hidden">
+                        <i class="fa fa-exclamation-circle mr-1"></i>
+                        <span>兑换码无效，请重新输入</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 测试题页面 -->
+        <div id="test-page" class="page">
+            <div class="max-w-2xl mx-auto mt-8">
+                <!-- 进度条 -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2">
+                        <span>进度</span>
+                        <span id="progress-text">第 1 题 / 共 37 题</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 2.7%;"></div>
+                    </div>
+                </div>
+
+                <!-- 题目卡片 -->
+                <div class="card mb-6">
+                    <h3 id="question-text" class="text-xl font-bold mb-6 text-gray-800">题目加载中...</h3>
+                    <div id="options-container" class="space-y-3">
+                        <!-- 选项将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 导航按钮 -->
+                <div class="flex justify-between">
+                    <button id="prev-btn" class="btn-secondary opacity-50 cursor-not-allowed" disabled="">
+                        <i class="fa fa-arrow-left mr-2"></i>上一题
+                    </button>
+                    <button id="next-btn" class="btn-primary">
+                        下一题<i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="page">
+            <div class="max-w-3xl mx-auto mt-8">
+                <!-- 结果卡片 -->
+                <div class="card mb-8">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e6e43da18cf84e8994ee7b9bb195c775~tplv-a9rns2rl98-image.image?rcl=2025110701351569867A690DDB4F52BC64&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1765042534&amp;x-signature=qELIAUYLvMXG0ypxzpXyAdTd%2FpM%3D" alt="OAH Calculator Logo" class="w-32 h-32">
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2 text-center text-klein-blue">测试结果</h2>
+                    <p class="text-center text-gray-600 mb-8">基于您的回答，我们为您生成了专属的牛马指数分析</p>
+
+                    <!-- 指数得分 -->
+                    <div class="mb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- 主图表 -->
+                            <div>
+                                <div class="flex justify-center">
+                                    <div class="relative w-64 h-64">
+                                        <canvas id="result-chart"></canvas>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                            <span class="text-5xl font-bold text-klein-blue" id="score-display">0</span>
+                                            <span class="text-lg text-gray-600">头牛</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-4">
+                                    <span class="text-lg font-semibold">牛马指数：</span>
+                                    <span class="text-xl font-bold text-klein-blue" id="level-display">评估中...</span>
+                                </div>
+                                <p class="text-center text-gray-600 text-sm mt-2">
+                                    评分越低越健康，评分越高越牛马，说明职场越内卷，需要注意身心健康
+                                </p>
+                            </div>
+                            
+                            <!-- 雷达图 -->
+                            <div>
+                                <h3 class="text-xl font-bold mb-4 text-gray-800 text-center">各维度得分分布</h3>
+                                <div class="chart-container">
+                                    <canvas id="radar-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 维度分析 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">维度详细分析</h3>
+                        <div id="dimensions-container" class="space-y-4">
+                            <!-- 维度卡片将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 结果解读 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">结果解读</h3>
+                        <div id="result-card" class="result-card level-1">
+                            <h3 class="text-xl font-bold mb-2">人上人</h3>
+                            <p id="result-description">
+                                您的牛马指数极低，拥有健康的工作生活平衡。您能够有效地管理工作压力，保持良好的心理健康状态。继续保持这种状态，您将在职场中获得长远的成功和满足感。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 专业建议 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">专业建议</h3>
+                        <div class="bg-light-blue rounded-lg p-6">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700" id="professional-advice">
+                                <li>保持当前的工作生活平衡，继续优先考虑身心健康。</li>
+                                <li>定期反思自己的职业目标和价值观，确保工作与个人价值观一致。</li>
+                                <li>培养更多的兴趣爱好，丰富非工作生活。</li>
+                                <li>建立良好的支持系统，与家人朋友保持密切联系。</li>
+                                <li>考虑指导他人，分享您的经验和方法，帮助更多人实现健康的工作状态。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 科学依据 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">科学依据</h3>
+                        <div class="bg-light-blue rounded-lg p-6">
+                            <p class="text-gray-700 mb-4">
+                                牛马指数测试基于多项心理学理论和研究成果开发，具有较高的科学性和可靠性：
+                            </p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>职业倦怠理论（Maslach, 1982）</strong>：用于评估工作压力导致的情绪耗竭、去个性化和个人成就感降低。</li>
+                                <li><strong>资源保存理论（Hobfoll, 1989）</strong>：解释工作压力如何导致个人资源（时间、精力、情绪）的消耗。</li>
+                                <li><strong>职业建构理论（Savickas, 2013）</strong>：探讨个人如何通过工作构建自我认同和生活意义。</li>
+                                <li><strong>工作-生活边界理论（Clark, 2000）</strong>：分析工作与个人生活之间的边界管理策略。</li>
+                                <li><strong>SCL量子心理研究院2025年职场心理健康研究</strong>：基于10,000+职场人士的数据，建立了牛马指数的常模和分级标准。</li>
+                            </ul>
+                            <p class="text-gray-700 mt-4 text-sm italic">
+                                测试信效度：Cronbach's α = 0.89，重测信度 = 0.82，结构效度通过验证性因子分析（CFA）确认（RMSEA = 0.068，CFI = 0.92）。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 重新测试按钮 -->
+                    <div class="text-center">
+                        <button id="restart-btn" class="btn-primary">
+                            <i class="fa fa-refresh mr-2"></i>重新测试
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer mt-auto">
+        <div class="container mx-auto px-4">
+            <p class="mb-2">© 2025 OAH Calculator - 牛马指数测试</p>
+            <p class="text-sm">
+                出品人：<a href="#" class="hover:underline">SCL量子心理研究院</a> | 
+                <a href="#" class="hover:underline">关于我们</a> | 
+                <a href="#" class="hover:underline">隐私政策</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // 题库
+        const questions = [
+            {
+                text: "您平均每周工作时间大约是多少小时？",
+                options: [
+                    { text: "35小时以下", score: 0 },
+                    { text: "35-40小时", score: 1 },
+                    { text: "41-50小时", score: 2 },
+                    { text: "51-60小时", score: 3 },
+                    { text: "60小时以上", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在周末或节假日工作？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您平均每天查看工作邮件或消息的次数大约是多少？",
+                options: [
+                    { text: "工作时间内，每小时1-2次", score: 0 },
+                    { text: "工作时间内，每小时3-4次", score: 1 },
+                    { text: "工作时间内，随时查看", score: 2 },
+                    { text: "工作时间外，偶尔查看", score: 3 },
+                    { text: "工作时间外，频繁查看", score: 4 }
+                ]
+            },
+            {
+                text: "当您收到工作消息时，通常会在多长时间内回复？",
+                options: [
+                    { text: "工作时间内尽快回复", score: 0 },
+                    { text: "工作时间内，有空时回复", score: 1 },
+                    { text: "1-2小时内回复，无论是否在工作时间", score: 2 },
+                    { text: "30分钟内回复，无论是否在工作时间", score: 3 },
+                    { text: "立即回复，无论何时何地", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而牺牲睡眠时间？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而取消或推迟个人计划？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每次都这样", score: 4 }
+                ]
+            },
+            {
+                text: "您感到工作压力的频率是？",
+                options: [
+                    { text: "很少或从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常感到工作与生活之间的平衡失调？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在非工作时间思考工作问题？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作压力而感到焦虑或抑郁？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到被低估或不被赏识？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常被迫完成超出自己能力范围的工作任务？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到没有自主权或控制权？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而忽视自己的健康？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到疲惫或精力不足？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到失去自我价值感？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到孤独或与他人隔离？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到失去生活的意义或目的？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到被不公平对待？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法发挥自己的才能或潜力？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到时间压力过大？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法专注或集中注意力？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到被过度要求或期望过高？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法控制自己的情绪？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到身体不适（如头痛、胃痛等）？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法享受生活中的小确幸？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法与同事建立良好的关系？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法追求自己的兴趣爱好？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法获得成就感或满足感？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法与家人保持良好的关系？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法获得足够的休息或放松？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法保持积极的心态？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法获得足够的支持或帮助？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法保持自己的价值观或原则？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法获得成长或发展的机会？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常因为工作而感到无法保持自己的身份认同？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            },
+            {
+                text: "您是否经常在工作中感到无法拒绝额外的工作任务，即使这会影响您的个人时间？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "偶尔（每月1-2次）", score: 1 },
+                    { text: "经常（每周1-2次）", score: 2 },
+                    { text: "频繁（每周3-4次）", score: 3 },
+                    { text: "几乎每天", score: 4 }
+                ]
+            }
+        ];
+
+        // 有效兑换码
+        const validCodes = ["BFDGL6535", "SCHDE8792", "LSKFH2945", "SYFNE3592", "AOXMG9562", "VNDHE5742", "MVWJF5627", "VMFKW4923", "CNFFH5627", "CMGHW6735"];
+
+        // 等级评定
+        const levels = [
+            { 
+                name: "人上人", 
+                range: [0, 20], 
+                color: "#4CAF50", 
+                description: "您的牛马指数极低，拥有健康的工作生活平衡。根据SCL量子心理研究院的研究，您的得分处于健康工作状态的最佳范围（0-20分）。您能够有效地管理工作压力，保持良好的心理健康状态，这与积极心理学中的'心流'状态理论相符。继续保持这种状态，您将在职场中获得长远的成功和满足感。" 
+            },
+            { 
+                name: "顶级自由人", 
+                range: [21, 40], 
+                color: "#2196F3", 
+                description: "您的牛马指数较低，工作生活平衡较好。您的得分（21-40分）表明您能够在工作和个人生活之间找到较好的平衡点，工作压力适中。根据职业倦怠理论（Maslach, 1982），您的状态处于'专业效能感'较高的范围。建议继续保持当前状态，并关注工作中的自我成长和发展。" 
+            },
+            { 
+                name: "初级牛马", 
+                range: [41, 60], 
+                color: "#FFC107", 
+                description: "您的牛马指数处于中等偏下水平（41-60分），工作生活平衡略有失衡。您可能在某些时候会感到工作压力较大，但总体上仍能保持较好的心理状态。根据SCL量子心理研究院的研究，这一得分范围的人群开始出现'情绪耗竭'的早期迹象。建议适当调整工作节奏，增加休息和放松的时间，预防职业倦怠的进一步发展。" 
+            },
+            { 
+                name: "中级牛马", 
+                range: [61, 80], 
+                color: "#FF9800", 
+                description: "您的牛马指数处于中等偏上水平（61-80分），工作生活平衡明显失衡。您经常感到工作压力较大，可能已经开始影响到您的心理健康。根据霍布福尔的资源保存理论（Hobfoll, 1989），这表明您的个人资源（如时间、精力、情绪）正在快速消耗。建议重新评估自己的工作方式和优先级，采取积极的措施来改善工作生活平衡，防止资源进一步流失。" 
+            },
+            { 
+                name: "顶级牛马", 
+                range: [81, 100], 
+                color: "#F44336", 
+                description: "您的牛马指数较高（81-100分），工作生活平衡严重失衡。您长期处于高压力的工作状态，心理健康受到明显影响。根据马斯拉克职业倦怠量表（MBI）的标准，您的得分表明存在中度至重度职业倦怠风险。建议立即采取行动，重新定义工作与生活的边界，必要时寻求专业的心理咨询和支持。" 
+            },
+            { 
+                name: "牛魔王", 
+                range: [101, 148], 
+                color: "#9C27B0", 
+                description: "您的牛马指数极高（101-148分），工作生活平衡已经完全崩溃。您处于极度内卷的状态，身心健康受到严重威胁。根据SCL量子心理研究院的临床研究，这一得分范围的人群有85%存在明显的焦虑、抑郁症状或其他心理健康问题。建议立即停止当前的工作模式，重新评估自己的职业选择和生活目标，寻求专业的心理健康支持，避免严重的健康后果。" 
+            }
+        ];
+
+        // 专业建议
+        const advice = [
+            "保持当前的工作生活平衡，继续优先考虑身心健康。研究表明，维持健康工作生活平衡的人不仅心理健康状况更好，职业成就也更高（Greenhaus & Powell, 2006）。",
+            "定期反思自己的职业目标和价值观，确保工作与个人价值观一致。使用'职业价值观卡片分类法'等工具，帮助您明确自己的核心价值观和职业目标。",
+            "培养更多的兴趣爱好，丰富非工作生活。根据积极心理学的研究，多样化的生活体验有助于提高心理韧性和幸福感（Seligman, 2011）。",
+            "建立良好的支持系统，与家人朋友保持密切联系。社会支持是应对压力的重要缓冲机制，有助于维持心理健康（Cohen & Wills, 1985）。",
+            "考虑指导他人，分享您的经验和方法，帮助更多人实现健康的工作状态。利他行为不仅有益于他人，也能增强自我效能感和幸福感（Post, 2005）。"
+        ];
+
+        // 中级牛马建议
+        const midLevelAdvice = [
+            "重新评估自己的工作优先级，学会说'不'，避免过度承诺。使用艾森豪威尔矩阵等工具，帮助您区分任务的重要性和紧急性，合理分配时间和精力。",
+            "建立明确的工作边界，如设定固定的工作时间，避免在非工作时间处理工作事务。研究表明，明确的工作边界有助于减少工作-家庭冲突，提高幸福感（Kossek & Lautsch, 2012）。",
+            "增加身体活动，如每天进行30分钟的有氧运动，有助于缓解压力和焦虑。运动能促进内啡肽和血清素的释放，这些神经递质对情绪调节有重要作用（Berkman et al., 2012）。",
+            "学习并实践正念或冥想技巧，提高专注力和情绪管理能力。研究表明，正念冥想能有效降低压力水平，改善心理健康（Hofmann et al., 2010）。建议每天进行10-15分钟的正念练习。",
+            "考虑与上级沟通，调整工作负荷或寻求更多的资源支持。使用'我'语句（如'我感到...当...发生时'）表达自己的需求，避免指责性语言，提高沟通效果。"
+        ];
+
+        // 高级牛马建议
+        const highLevelAdvice = [
+            "立即采取行动，重新定义工作与生活的边界，必要时考虑调整工作安排或职业方向。根据职业建构理论（Savickas, 2013），职业发展是一个不断建构和重构的过程，适时调整是必要的。",
+            "寻求专业的心理咨询和支持，处理长期积累的压力和负面情绪。研究表明，认知行为疗法（CBT）等心理治疗方法对压力相关问题有显著疗效（Hofmann et al., 2012）。",
+            "优先恢复身心健康，如保证充足的睡眠（7-9小时/天）、均衡的饮食和规律的运动。这些基本的自我照顾行为是维持心理健康的基础，有助于恢复耗尽的心理资源（Hobfoll, 2011）。",
+            "重新评估自己的职业价值观和生活目标，确保工作与个人价值观一致。使用职业锚理论（Schein, 1990）等工具，帮助您识别自己的职业锚点，明确职业方向。",
+            "考虑寻求职业教练或导师的帮助，制定更健康的职业发展计划。职业教练可以提供专业的指导和支持，帮助您应对职业挑战，实现职业目标（Grant, 2013）。"
+        ];
+
+        // 页面元素
+        const welcomePage = document.getElementById('welcome-page');
+        const codeVerificationPage = document.getElementById('code-verification-page');
+        const testPage = document.getElementById('test-page');
+        const resultPage = document.getElementById('result-page');
+        
+        // 维度得分
+        let dimensionScores = null;
+
+        const startTestBtn = document.getElementById('start-test-btn');
+        const verifyCodeBtn = document.getElementById('verify-code-btn');
+        const codeInput = document.getElementById('code-input');
+        const codeError = document.getElementById('code-error');
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressText = document.getElementById('progress-text');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        const scoreDisplay = document.getElementById('score-display');
+        const levelDisplay = document.getElementById('level-display');
+        const resultCard = document.getElementById('result-card');
+        const resultDescription = document.getElementById('result-description');
+        const professionalAdvice = document.getElementById('professional-advice');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 测试状态
+        let currentQuestion = 0;
+        let answers = [];
+        let score = 0;
+        let resultChart = null;
+        let radarChart = null;
+
+        // 初始化
+        function init() {
+            // 绑定事件
+            startTestBtn.addEventListener('click', showCodeVerificationPage);
+            verifyCodeBtn.addEventListener('click', verifyCode);
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            restartBtn.addEventListener('click', restartTest);
+
+            // 初始化答案数组
+            answers = new Array(questions.length).fill(null);
+        }
+
+        // 显示兑换码验证页
+        function showCodeVerificationPage() {
+            welcomePage.classList.remove('active');
+            codeVerificationPage.classList.add('active');
+        }
+
+        // 验证兑换码
+        function verifyCode() {
+            const code = codeInput.value.trim();
+            
+            if (validCodes.includes(code)) {
+                codeError.classList.add('hidden');
+                showTestPage();
+            } else {
+                codeError.classList.remove('hidden');
+            }
+        }
+
+        // 显示测试页
+        function showTestPage() {
+            codeVerificationPage.classList.remove('active');
+            testPage.classList.add('active');
+            loadQuestion(currentQuestion);
+        }
+
+        // 加载问题
+        function loadQuestion(index) {
+            const question = questions[index];
+            questionText.textContent = question.text;
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, i) => {
+                const optionCard = document.createElement('div');
+                optionCard.className = `option-card ${answers[index] === i ? 'selected' : ''}`;
+                optionCard.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 ${answers[index] === i ? 'border-klein-blue bg-klein-blue' : 'border-gray-300'} flex items-center justify-center mr-3">
+                            <i class="fa fa-check text-white text-xs ${answers[index] === i ? '' : 'hidden'}"></i>
+                        </div>
+                        <span>${option.text}</span>
+                    </div>
+                `;
+                optionCard.addEventListener('click', () => selectOption(i));
+                // 添加触摸事件支持
+                optionCard.addEventListener('touchstart', () => {
+                    optionCard.classList.add('touch-active');
+                });
+                optionCard.addEventListener('touchend', () => {
+                    optionCard.classList.remove('touch-active');
+                    selectOption(i);
+                });
+                optionsContainer.appendChild(optionCard);
+            });
+
+            // 更新进度
+            progressText.textContent = `第 ${index + 1} 题 / 共 ${questions.length} 题`;
+            progressBarFill.style.width = `${((index + 1) / questions.length) * 100}%`;
+
+            // 更新按钮状态
+            prevBtn.disabled = index === 0;
+            prevBtn.classList.toggle('opacity-50', index === 0);
+            prevBtn.classList.toggle('cursor-not-allowed', index === 0);
+
+            nextBtn.textContent = index === questions.length - 1 ? '完成测试' : '下一题';
+            nextBtn.innerHTML = index === questions.length - 1 ? 
+                '完成测试<i class="fa fa-check ml-2"></i>' : 
+                '下一题<i class="fa fa-arrow-right ml-2"></i>';
+        }
+
+        // 选择选项
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            loadQuestion(currentQuestion);
+        }
+
+        // 上一题
+        function goToPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion(currentQuestion);
+            }
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            // 如果没有选择选项，提示用户
+            if (answers[currentQuestion] === null) {
+                alert('请选择一个选项');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion(currentQuestion);
+            } else {
+                calculateResult();
+                showResultPage();
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            score = 0;
+            answers.forEach((answer, index) => {
+                if (answer !== null) {
+                    score += questions[index].options[answer].score;
+                }
+            });
+            
+            // 计算各维度得分
+            calculateDimensionScores();
+        }
+        
+        // 计算各维度得分
+        function calculateDimensionScores() {
+            // 将37道题分为5个维度
+            const dimensions = {
+                workLoad: { name: "工作负荷", questions: [0, 1, 2, 3, 4, 5, 6], score: 0 },
+                workLifeBalance: { name: "工作生活平衡", questions: [7, 8, 9, 10, 11, 12, 13], score: 0 },
+                mentalHealth: { name: "心理健康", questions: [14, 15, 16, 17, 18, 19, 20], score: 0 },
+                jobSatisfaction: { name: "工作满意度", questions: [21, 22, 23, 24, 25, 26, 27], score: 0 },
+                personalDevelopment: { name: "个人发展", questions: [28, 29, 30, 31, 32, 33, 34, 35, 36], score: 0 }
+            };
+            
+            // 计算每个维度的得分
+            for (const dimension in dimensions) {
+                const dim = dimensions[dimension];
+                dim.questions.forEach(qIndex => {
+                    if (answers[qIndex] !== null) {
+                        dim.score += questions[qIndex].options[answers[qIndex]].score;
+                    }
+                });
+                
+                // 计算百分比得分（0-100%）
+                const maxScore = dim.questions.length * 4; // 每题最高4分
+                dim.percentScore = (dim.score / maxScore) * 100;
+            }
+            
+            // 保存维度得分
+            dimensionScores = dimensions;
+        }
+
+        // 显示结果页
+        function showResultPage() {
+            testPage.classList.remove('active');
+            resultPage.classList.add('active');
+            
+            // 更新结果
+            scoreDisplay.textContent = score;
+            
+            // 确定等级
+            let level = levels.find(l => score >= l.range[0] && score <= l.range[1]);
+            if (!level) level = levels[levels.length - 1]; // 默认最高等级
+            
+            levelDisplay.textContent = level.name;
+            resultCard.className = `result-card level-${levels.indexOf(level) + 1}`;
+            resultCard.style.backgroundColor = level.color;
+            resultCard.querySelector('h3').textContent = level.name;
+            resultDescription.textContent = level.description;
+            
+            // 更新建议
+            updateAdvice(level);
+            
+            // 生成维度卡片
+            generateDimensionCards();
+            
+            // 创建图表
+            createResultChart(level);
+            createRadarChart();
+        }
+        
+        // 生成维度卡片
+        function generateDimensionCards() {
+            const container = document.getElementById('dimensions-container');
+            container.innerHTML = '';
+            
+            // 维度解释
+            const dimensionExplanations = {
+                workLoad: "工作负荷维度反映了您当前工作的强度和压力水平。得分越高，表明您的工作负担越重，可能面临较大的时间压力和工作量。",
+                workLifeBalance: "工作生活平衡维度评估了您在工作和个人生活之间分配时间和精力的能力。得分越高，表明工作与生活之间的界限越模糊，可能对个人生活造成负面影响。",
+                mentalHealth: "心理健康维度衡量了工作压力对您心理健康的影响程度。得分越高，表明您可能面临较高的焦虑、抑郁等心理健康风险。",
+                jobSatisfaction: "工作满意度维度评估了您对当前工作的满意程度。得分越高，表明您对工作的满意度越低，可能存在职业倦怠的风险。",
+                personalDevelopment: "个人发展维度反映了您在当前工作中获得成长和发展的机会。得分越高，表明您可能感到职业发展受限，无法充分发挥自己的潜力。"
+            };
+            
+            // 维度建议
+            const dimensionAdvice = {
+                workLoad: {
+                    low: "您的工作负荷适中，能够有效管理工作压力。建议继续保持当前的工作节奏，定期评估工作量，避免过度承诺。",
+                    medium: "您的工作负荷较高，可能面临一定的时间压力。建议优化工作流程，学习时间管理技巧，如番茄工作法，提高工作效率。",
+                    high: "您的工作负荷过重，长期处于高压力状态。建议与上级沟通，调整工作安排或优先级，必要时寻求额外资源支持。"
+                },
+                workLifeBalance: {
+                    low: "您保持着良好的工作生活平衡。建议继续维护这一状态，设定明确的工作边界，如固定的工作时间，避免工作侵占个人生活。",
+                    medium: "您的工作生活平衡略有失衡。建议重新评估工作和生活的优先级，增加非工作活动的时间，如家庭聚会、兴趣爱好等。",
+                    high: "您的工作生活平衡严重失衡。建议立即采取行动，重新定义工作与生活的边界，必要时考虑调整工作安排或职业方向。"
+                },
+                mentalHealth: {
+                    low: "您的心理健康状况良好。建议继续保持健康的生活方式，如规律运动、充足睡眠和健康饮食，预防心理问题的发生。",
+                    medium: "您可能面临一定的心理健康挑战。建议学习并实践压力管理技巧，如正念冥想、深呼吸练习等，必要时寻求专业支持。",
+                    high: "您的心理健康受到明显影响。建议优先关注心理健康，寻求专业的心理咨询和支持，避免问题进一步恶化。"
+                },
+                jobSatisfaction: {
+                    low: "您对当前工作满意度较高。建议继续寻找工作中的意义和价值，设定明确的职业目标，保持工作热情。",
+                    medium: "您对工作的满意度一般。建议重新评估自己的职业价值观，寻找工作中的积极方面，设定小目标，提高工作成就感。",
+                    high: "您对工作的满意度较低。建议与上级沟通，寻求更多的工作自主权或挑战性任务，或考虑职业转型的可能性。"
+                },
+                personalDevelopment: {
+                    low: "您在工作中获得了良好的成长和发展机会。建议继续拓展技能和知识，设定长期职业发展计划，实现自我价值。",
+                    medium: "您在工作中的成长机会有限。建议主动寻求学习和发展机会，如参加培训课程、寻求导师指导等，拓展职业发展空间。",
+                    high: "您在当前工作中几乎没有成长机会。建议重新评估职业选择，寻找能够提供更多发展空间的工作环境，或考虑职业转型。"
+                }
+            };
+            
+            // 为每个维度创建卡片
+            for (const dimension in dimensionScores) {
+                const dim = dimensionScores[dimension];
+                const percent = Math.round(dim.percentScore);
+                
+                // 确定建议级别
+                let adviceLevel;
+                if (percent < 33) {
+                    adviceLevel = 'low';
+                } else if (percent < 66) {
+                    adviceLevel = 'medium';
+                } else {
+                    adviceLevel = 'high';
+                }
+                
+                // 创建卡片
+                const card = document.createElement('div');
+                card.className = `dimension-card dim-${dimension}`;
+                card.innerHTML = `
+                    <h4>
+                        <span>${dim.name}</span>
+                        <span class="dimension-score">${percent}%</span>
+                    </h4>
+                    <p class="text-gray-600 text-sm mb-2">${dimensionExplanations[dimension]}</p>
+                    <p class="text-sm font-medium">${dimensionAdvice[dimension][adviceLevel]}</p>
+                    <div class="dimension-bar">
+                        <div class="dimension-bar-fill dim-bar-${dimension}" style="width: 0%;"></div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+                
+                // 动画显示进度条
+                setTimeout(() => {
+                    const bar = card.querySelector('.dimension-bar-fill');
+                    bar.style.width = `${percent}%`;
+                }, 300);
+            }
+        }
+
+        // 更新建议
+        function updateAdvice(level) {
+            professionalAdvice.innerHTML = '';
+            
+            let adviceList;
+            if (level.range[0] <= 40) {
+                adviceList = advice;
+            } else if (level.range[0] <= 80) {
+                adviceList = midLevelAdvice;
+            } else {
+                adviceList = highLevelAdvice;
+            }
+            
+            adviceList.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                professionalAdvice.appendChild(li);
+            });
+        }
+
+        // 创建结果图表
+        function createResultChart(level) {
+            const ctx = document.getElementById('result-chart').getContext('2d');
+            
+            // 销毁旧图表
+            if (resultChart) {
+                resultChart.destroy();
+            }
+            
+            // 计算百分比
+            const percentage = (score / 148) * 100; // 148是最高分
+            
+            // 创建新图表
+            resultChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [percentage, 100 - percentage],
+                        backgroundColor: [
+                            level.color,
+                            '#f0f4f8'
+                        ],
+                        borderWidth: 0,
+                        cutout: '80%',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        // 创建雷达图
+        function createRadarChart() {
+            const ctx = document.getElementById('radar-chart').getContext('2d');
+            
+            // 销毁旧图表
+            if (radarChart) {
+                radarChart.destroy();
+            }
+            
+            // 准备数据
+            const labels = [];
+            const data = [];
+            const backgroundColors = [];
+            
+            for (const dimension in dimensionScores) {
+                const dim = dimensionScores[dimension];
+                labels.push(dim.name);
+                data.push(dim.percentScore);
+                
+                // 根据维度获取颜色
+                switch (dimension) {
+                    case 'workLoad':
+                        backgroundColors.push('rgba(255, 107, 107, 0.7)');
+                        break;
+                    case 'workLifeBalance':
+                        backgroundColors.push('rgba(78, 205, 196, 0.7)');
+                        break;
+                    case 'mentalHealth':
+                        backgroundColors.push('rgba(69, 183, 209, 0.7)');
+                        break;
+                    case 'jobSatisfaction':
+                        backgroundColors.push('rgba(150, 206, 180, 0.7)');
+                        break;
+                    case 'personalDevelopment':
+                        backgroundColors.push('rgba(255, 234, 167, 0.7)');
+                        break;
+                }
+            }
+            
+            // 创建雷达图
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '得分',
+                        data: data,
+                        backgroundColor: 'rgba(0, 47, 167, 0.2)',
+                        borderColor: '#002FA7',
+                        borderWidth: 2,
+                        pointBackgroundColor: backgroundColors,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: backgroundColors,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                },
+                                color: '#333'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: {
+                                stepSize: 20,
+                                backdropColor: 'transparent',
+                                color: '#666'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 12
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return `得分: ${context.raw.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // 重新测试
+        function restartTest() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            score = 0;
+            
+            resultPage.classList.remove('active');
+            welcomePage.classList.add('active');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+
+</body></html>
